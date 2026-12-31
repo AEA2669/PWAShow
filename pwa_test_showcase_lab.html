@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA Lab — Feature Test & Showcase</title>
+    <meta id="meta-theme-color" name="theme-color" content="#0f172a">
+    <meta name="description" content="Interactive Progressive Web App (PWA) feature tester and developer lab designed for GitHub Pages.">
+    
+    <!-- Inline SVG App Icon for Favicon & Notifications -->
+    <link id="app-icon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Crect x='6' y='6' width='116' height='116' rx='24' fill='none' stroke='%2338bdf8' stroke-width='4' stroke-opacity='0.4'/%3E%3Cpath d='M64 24L98 44v40L64 104 30 84V44l34-20z' fill='%2338bdf8' fill-opacity='0.15' stroke='%2338bdf8' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M52 64l10 10 20-24' fill='none' stroke='%23a7f3d0' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Cpath d='M64 24L98 44v40L64 104 30 84V44l34-20z' fill='%2338bdf8' fill-opacity='0.2' stroke='%2338bdf8' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M52 64l10 10 20-24' fill='none' stroke='%23a7f3d0' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom Scrollbar for Console & Code Blocks */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        .glass-card {
+            background: rgba(30, 41, 59, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Top Header & Live Status Bar -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 border border-sky-500/40 flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/10">
+                        <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5"/>
+                            <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                            PWA Lab
+                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">GitHub Pages Ready</span>
+                        </h1>
+                        <p class="text-xs text-slate-400">Interactive Progressive Web App Feature Tester</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs & Install Button -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
+                        <button id="tab-labs" onclick="switchTab('labs')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow">
+                            Feature Labs
+                        </button>
+                        <button id="tab-deploy" onclick="switchTab('deploy')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+                            GitHub Pages Setup
+                        </button>
+                    </div>
+
+                    <button id="btn-install-app" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-500/20">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Install App
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Status Pills Bar -->
+            <div class="mt-3 pt-2.5 border-t border-slate-800/70 flex flex-wrap items-center gap-2 text-xs">
+                <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">
+                    <span class="status-dot bg-sky-400" id="status-display-dot"></span>
+                    <span class="text-slate-400">Display:</span>
+                    <span id="status-display-mode" class="font-medium text-slate-200">Browser Tab</span>
+                </div>
+
+                <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">
+                    <span class="status-dot bg-emerald-400" id="status-network-dot"></span>
+                    <span class="text-slate-400">Network:</span>
+                    <span id="status-network" class="font-medium text-emerald-300">Online</span>
+                </div>
+
+                <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">
+                    <span class="status-dot bg-amber-400" id="status-notif-dot"></span>
+                    <span class="text-slate-400">Notifications:</span>
+                    <span id="status-notif" class="font-medium text-amber-300">Checking...</span>
+                </div>
+
+                <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800" title="External sw.js required on GitHub Pages for offline & background push">
+                    <span class="status-dot bg-slate-500" id="status-sw-dot"></span>
+                    <span class="text-slate-400">Service Worker:</span>
+                    <span id="status-sw" class="font-medium text-slate-300">Not Registered</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- VIEW 1: FEATURE LABS -->
+        <div id="view-labs" class="space-y-6">
+
+            <!-- Feature Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+                <!-- 1. Notifications API Lab (Spans 2 columns on large screens) -->
+                <section class="glass-card rounded-2xl p-5 lg:col-span-2 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                                </div>
+                                <div>
+                                    <h2 class="font-semibold text-white">Notifications API Lab</h2>
+                                    <p class="text-xs text-slate-400">Test permissions, delays, tags & rich alerts</p>
+                                </div>
+                            </div>
+                            <span id="badge-notif-api" class="text-[11px] font-medium px-2.5 py-1 rounded-full border">Checking</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Notification Title</label>
+                                <input id="notif-title" type="text" value="PWA Lab Notification 🚀" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white focus:outline-none focus:border-sky-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Tag (groups duplicates)</label>
+                                <input id="notif-tag" type="text" value="pwa-lab-demo" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white focus:outline-none focus:border-sky-500">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs text-slate-400 mb-1">Body Message</label>
+                                <input id="notif-body" type="text" value="Testing native OS notifications right from the browser!" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white focus:outline-none focus:border-sky-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1 flex justify-between">
+                                    <span>Delay (seconds)</span>
+                                    <span id="notif-delay-label" class="text-sky-400 font-mono">3s</span>
+                                </label>
+                                <input id="notif-delay" type="range" min="1" max="10" value="3" class="w-full accent-sky-500" oninput="document.getElementById('notif-delay-label').textContent = this.value + 's'">
+                            </div>
+                            <div class="flex items-center gap-4 pt-4">
+                                <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                                    <input id="notif-require-interaction" type="checkbox" class="rounded bg-slate-900 border-slate-700 text-sky-500 focus:ring-0">
+                                    Require Interaction
+                                </label>
+                                <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                                    <input id="notif-silent" type="checkbox" class="rounded bg-slate-900 border-slate-700 text-sky-500 focus:ring-0">
+                                    Silent
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
+                        <button onclick="requestNotifPermission()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 transition">
+                            Request Permission
+                        </button>
+                        <button onclick="sendNotification('basic')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">
+                            Send Basic
+                        </button>
+                        <button onclick="sendNotification('delayed')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-500 hover:bg-indigo-400 text-white transition">
+                            Send Delayed
+                        </button>
+                        <button onclick="sendNotification('rich')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 transition">
+                            Send Rich (Icon + Vibrate)
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 2. Badging API Lab -->
+                <section class="glass-card rounded-2xl p-5 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01"/></svg>
+                                </div>
+                                <div>
+                                    <h2 class="font-semibold text-white">Badging API</h2>
+                                    <p class="text-xs text-slate-400">App icon unread count</p>
+                                </div>
+                            </div>
+                            <span id="badge-badging-api" class="text-[11px] font-medium px-2.5 py-1 rounded-full border">Checking</span>
+                        </div>
+
+                        <div class="flex items-center justify-center py-4 bg-slate-900/60 rounded-xl border border-slate-800/80 mb-4">
+                            <div class="relative">
+                                <div class="w-16 h-16 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 font-bold text-lg">PWA</div>
+                                <span id="badge-preview-pill" class="hidden absolute -top-2 -right-2 min-w-[24px] h-6 px-1.5 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center shadow-lg">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex gap-2">
+                            <input id="badge-count-input" type="number" min="0" value="3" class="w-20 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white text-center focus:outline-none focus:border-rose-500">
+                            <button onclick="setBadgeCount()" class="flex-1 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-400 text-white transition">Set Badge</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="adjustBadge(1)" class="px-2 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">+1</button>
+                            <button onclick="adjustBadge(-1)" class="px-2 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">-1</button>
+                            <button onclick="clearBadge()" class="px-2 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 transition">Clear</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Web Share API Lab -->
+                <section class="glass-card rounded-2xl p-5 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                                </div>
+                                <div>
+                                    <h2 class="font-semibold text-white">Web Share API</h2>
+                                    <p class="text-xs text-slate-400">Native OS share sheet</p>
+                                </div>
+                            </div>
+                            <span id="badge-share-api" class="text-[11px] font-medium px-2.5 py-1 rounded-full border">Checking</span>
+                        </div>
+
+                        <div class="space-y-2.5 mb-4">
+                            <input id="share-title" type="text" value="PWA Feature Lab" placeholder="Share title" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-violet-500">
+                            <input id="share-text" type="text" value="Check out this awesome PWA feature tester!" placeholder="Share text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-violet-500">
+                            <input id="share-url" type="url" value="" placeholder="URL (defaults to current page)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-violet-500">
+                        </div>
+                    </div>
+
+                    <button onclick="triggerWebShare()" class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold bg-violet-500 hover:bg-violet-400 text-white transition">
+                        Open Native Share Sheet
+                    </button>
+                </section>
+
+                <!-- 4. Vibration / Haptics Lab -->
+                <section class="glass-card rounded-2xl p-5 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                                </div>
+                                <div>
+                                    <h2 class="font-semibold text-white">Vibration / Haptics</h2>
+                                    <p class="text-xs text-slate-400">Device motor patterns</p>
+                                </div>
+                            </div>
+                            <span id="badge-vibrate-api" class="text-[11px] font-medium px-2.5 py-1 rounded-full border">Checking</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-4">Works best on Android Chrome & installed PWAs. iOS Safari does not expose the Vibration API.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="triggerVibration([150], 'Single Pulse')" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 transition">Single Pulse</button>
+                        <button onclick="triggerVibration([100, 80, 100], 'Double Pulse')" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 transition">Double Pulse</button>
+                        <button onclick="triggerVibration([100,50,100,50,100, 150, 300,50,300,50,300, 150, 100,50,100,50,100], 'SOS Pattern')" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 transition">SOS Pattern</button>
+                        <button onclick="triggerVibration([80, 100, 80, 400, 80, 100, 80], 'Heartbeat')" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200 transition">Heartbeat</button>
+                    </div>
+                </section>
+
+                <!-- 5. Wake Lock API Lab -->
+                <section class="glass-card rounded-2xl p-5 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                                </div>
+                                <div>
+                                    <h2 class="font-semibold text-white">Screen Wake Lock</h2>
+                                    <p class="text-xs text-slate-400">Prevent screen sleep</p>
+                                </div>
+                            </div>
+                            <span id="badge-wakelock-api" class="text-[11px] font-medium px-2.5 py-1 rounded-full border">Checking</span>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 mb-4 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs text-slate-400">Wake Lock State</div>
+                                <div id="wakelock-state" class="text-sm font-semibold text-slate-300 mt-0.5">Inactive</div>
+                            </div>
+                            <span id="wakelock-indicator" class="w-3 h-3 rounded-full bg-slate-600"></span>
+                        </div>
+                    </div>
+
+                    <button id="btn-wakelock" onclick="toggleWakeLock()" class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+                        Keep Screen Awake
+                    </button>
+                </section>
+
+                <!-- 6. Geolocation API Lab -->
+                <section class="glass-card rounded-2xl p-5 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                </div>
+                                <div>
+                                    <h2 class="font-semibold text-white">Geolocation API</h2>
+                                    <p class="text-xs text-slate-400">GPS coordinates & accuracy</p>
+                                </div>
+                            </div>
+                            <span id="badge-geo-api" class="text-[11px] font-medium px-2.5 py-1 rounded-full border">Checking</span>
+                        </div>
+
+                        <div id="geo-output" class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs font-mono text-slate-300 mb-4 space-y-1">
+                            <div>Lat: <span class="text-slate-500">—</span></div>
+                            <div>Lng: <span class="text-slate-500">—</span></div>
+                            <div>Accuracy: <span class="text-slate-500">—</span></div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="fetchGeolocation()" class="flex-1 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition">Get Location</button>
+                        <a id="geo-map-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">Map ↗</a>
+                    </div>
+                </section>
+
+                <!-- 7. Clipboard API Lab -->
+                <section class="glass-card rounded-2xl p-5 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                                </div>
+                                <div>
+                                    <h2 class="font-semibold text-white">Clipboard API</h2>
+                                    <p class="text-xs text-slate-400">Read & write system clipboard</p>
+                                </div>
+                            </div>
+                            <span id="badge-clipboard-api" class="text-[11px] font-medium px-2.5 py-1 rounded-full border">Checking</span>
+                        </div>
+
+                        <textarea id="clipboard-input" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500 mb-3 resize-none">Hello from PWA Lab! Copied via Clipboard API.</textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="copyToClipboard()" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-indigo-500 hover:bg-indigo-400 text-white transition">Copy Text</button>
+                        <button onclick="readFromClipboard()" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-indigo-300 transition">Read Clipboard</button>
+                    </div>
+                </section>
+
+                <!-- 8. Battery Status & Device Info -->
+                <section class="glass-card rounded-2xl p-5 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+                                </div>
+                                <div>
+                                    <h2 class="font-semibold text-white">Battery & Device</h2>
+                                    <p class="text-xs text-slate-400">Hardware & network telemetry</p>
+                                </div>
+                            </div>
+                            <span id="badge-battery-api" class="text-[11px] font-medium px-2.5 py-1 rounded-full border">Checking</span>
+                        </div>
+
+                        <div id="device-info-grid" class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
+                                <div class="text-slate-400 text-[11px]">Battery</div>
+                                <div id="info-battery" class="font-semibold text-white mt-0.5">—</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
+                                <div class="text-slate-400 text-[11px]">CPU Cores</div>
+                                <div id="info-cores" class="font-semibold text-white mt-0.5">—</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
+                                <div class="text-slate-400 text-[11px]">Memory</div>
+                                <div id="info-memory" class="font-semibold text-white mt-0.5">—</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
+                                <div class="text-slate-400 text-[11px]">Connection</div>
+                                <div id="info-connection" class="font-semibold text-white mt-0.5">—</div>
+                            </div>
+                            <div class="col-span-2 p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
+                                <div class="text-slate-400 text-[11px]">Platform</div>
+                                <div id="info-platform" class="font-semibold text-white mt-0.5 truncate">—</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 9. Fullscreen & Theme Color Lab -->
+                <section class="glass-card rounded-2xl p-5 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/30 flex items-center justify-center text-fuchsia-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                                </div>
+                                <div>
+                                    <h2 class="font-semibold text-white">Fullscreen & Theme</h2>
+                                    <p class="text-xs text-slate-400">OS chrome & status bar color</p>
+                                </div>
+                            </div>
+                            <span id="badge-fullscreen-api" class="text-[11px] font-medium px-2.5 py-1 rounded-full border">Checking</span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-xs text-slate-400 mb-2">Live <code>theme-color</code> meta tag:</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="setThemeColor('#0f172a')" class="w-8 h-8 rounded-lg bg-[#0f172a] border-2 border-slate-500 hover:scale-110 transition" title="Slate Dark"></button>
+                                <button onclick="setThemeColor('#0284c7')" class="w-8 h-8 rounded-lg bg-[#0284c7] border-2 border-white/20 hover:scale-110 transition" title="Sky Blue"></button>
+                                <button onclick="setThemeColor('#059669')" class="w-8 h-8 rounded-lg bg-[#059669] border-2 border-white/20 hover:scale-110 transition" title="Emerald"></button>
+                                <button onclick="setThemeColor('#7c3aed')" class="w-8 h-8 rounded-lg bg-[#7c3aed] border-2 border-white/20 hover:scale-110 transition" title="Violet"></button>
+                                <button onclick="setThemeColor('#e11d48')" class="w-8 h-8 rounded-lg bg-[#e11d48] border-2 border-white/20 hover:scale-110 transition" title="Rose"></button>
+                                <button onclick="setThemeColor('#d97706')" class="w-8 h-8 rounded-lg bg-[#d97706] border-2 border-white/20 hover:scale-110 transition" title="Amber"></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="toggleFullscreen()" id="btn-fullscreen" class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold bg-fuchsia-500 hover:bg-fuchsia-400 text-white transition">
+                        Toggle Fullscreen
+                    </button>
+                </section>
+
+            </div>
+        </div>
+
+        <!-- VIEW 2: GITHUB PAGES SETUP HELPER -->
+        <div id="view-deploy" class="hidden space-y-5">
+            <div class="glass-card rounded-2xl p-6">
+                <h2 class="text-lg font-bold text-white mb-1">Deploying This PWA on GitHub Pages</h2>
+                <p class="text-sm text-slate-400 mb-4">
+                    GitHub Pages serves project sites at <code class="text-sky-300">https://username.github.io/repo-name/</code>.
+                    To make your app installable and enable offline caching & background notification clicks, place these two companion files right next to <code class="text-sky-300">index.html</code> in your repository root.
+                </p>
+
+                <!-- 1. manifest.webmanifest -->
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-semibold text-sky-300 font-mono">1. manifest.webmanifest</h3>
+                        <button onclick="copyCodeBlock('code-manifest', 'manifest.webmanifest')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">Copy File</button>
+                    </div>
+                    <pre id="code-manifest" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-emerald-300 overflow-x-auto">{
+  "name": "PWA Test & Showcase Lab",
+  "short_name": "PWA Lab",
+  "description": "Interactive Progressive Web App feature tester",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}</pre>
+                </div>
+
+                <!-- 2. sw.js -->
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-semibold text-sky-300 font-mono">2. sw.js (Service Worker)</h3>
+                        <button onclick="copyCodeBlock('code-sw', 'sw.js')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">Copy File</button>
+                    </div>
+                    <pre id="code-sw" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-sky-200 overflow-x-auto">const CACHE_NAME = 'pwa-lab-v1';
+const ASSETS = ['./', './index.html', './manifest.webmanifest'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      if (list.length > 0) return list[0].focus();
+      return clients.openWindow('./');
+    })
+  );
+});</pre>
+                </div>
+
+                <!-- 3. HTML Registration Snippet -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-semibold text-sky-300 font-mono">3. Add to &lt;head&gt; of index.html</h3>
+                        <button onclick="copyCodeBlock('code-head', 'HTML snippet')" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">Copy Snippet</button>
+                    </div>
+                    <pre id="code-head" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-amber-200 overflow-x-auto">&lt;link rel="manifest" href="./manifest.webmanifest"&gt;</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Log / Console Panel -->
+        <section class="glass-card rounded-2xl overflow-hidden shadow-xl">
+            <div class="px-5 py-3 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/60">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Activity Log / Console</h3>
+                </div>
+                <button onclick="clearLog()" class="text-xs text-slate-400 hover:text-white transition">Clear Log</button>
+            </div>
+            <div id="activity-log" class="p-4 h-48 overflow-y-auto font-mono text-xs space-y-1.5 bg-slate-950/80">
+                <!-- Log entries injected dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Application Logic -->
+    <script>
+        // ---- Global State ----
+        let deferredInstallPrompt = null;
+        let wakeLockSentinel = null;
+        let currentBadgeCount = 0;
+        const ICON_DATA_URI = document.getElementById('app-icon-link').href;
+
+        // ---- Logger ----
+        function logEvent(message, type = 'info') {
+            const container = document.getElementById('activity-log');
+            const now = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const colors = {
+                info: 'text-slate-300',
+                success: 'text-emerald-400',
+                warn: 'text-amber-400',
+                error: 'text-rose-400'
+            };
+            const row = document.createElement('div');
+            row.className = 'flex items-start gap-2.5 leading-relaxed';
+            row.innerHTML = `<span class="text-slate-500 shrink-0">[${now}]</span><span class="${colors[type] || colors.info}">${message}</span>`;
+            container.prepend(row);
+        }
+
+        function clearLog() {
+            document.getElementById('activity-log').innerHTML = '';
+            logEvent('Console cleared.', 'info');
+        }
+
+        // ---- Tab Switcher ----
+        function switchTab(tab) {
+            const labsView = document.getElementById('view-labs');
+            const deployView = document.getElementById('view-deploy');
+            const tabLabs = document.getElementById('tab-labs');
+            const tabDeploy = document.getElementById('tab-deploy');
+
+            if (tab === 'labs') {
+                labsView.classList.remove('hidden');
+                deployView.classList.add('hidden');
+                tabLabs.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow';
+                tabDeploy.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+            } else {
+                labsView.classList.add('hidden');
+                deployView.classList.remove('hidden');
+                tabDeploy.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow';
+                tabLabs.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+            }
+        }
+
+        // ---- Helper: Support Badge Styling ----
+        function setBadge(id, supported, labelOverride) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (supported) {
+                el.textContent = labelOverride || 'Supported';
+                el.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+            } else {
+                el.textContent = labelOverride || 'Unsupported';
+                el.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30';
+            }
+        }
+
+        // ---- Live Status Checks ----
+        function updateStatusBar() {
+            // Display Mode
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            document.getElementById('status-display-mode').textContent = isStandalone ? 'Standalone PWA' : 'Browser Tab';
+            document.getElementById('status-display-dot').className = `status-dot ${isStandalone ? 'bg-emerald-400' : 'bg-sky-400'}`;
+
+            // Network
+            const online = navigator.onLine;
+            document.getElementById('status-network').textContent = online ? 'Online' : 'Offline';
+            document.getElementById('status-network').className = `font-medium ${online ? 'text-emerald-300' : 'text-rose-300'}`;
+            document.getElementById('status-network-dot').className = `status-dot ${online ? 'bg-emerald-400' : 'bg-rose-400'}`;
+
+            // Notifications Permission
+            if ('Notification' in window) {
+                const p = Notification.permission;
+                const el = document.getElementById('status-notif');
+                const dot = document.getElementById('status-notif-dot');
+                el.textContent = p;
+                if (p === 'granted') {
+                    el.className = 'font-medium text-emerald-300';
+                    dot.className = 'status-dot bg-emerald-400';
+                    setBadge('badge-notif-api', true, 'Granted');
+                } else if (p === 'denied') {
+                    el.className = 'font-medium text-rose-300';
+                    dot.className = 'status-dot bg-rose-400';
+                    setBadge('badge-notif-api', false, 'Denied');
+                } else {
+                    el.className = 'font-medium text-amber-300';
+                    dot.className = 'status-dot bg-amber-400';
+                    setBadge('badge-notif-api', true, 'Prompt Ready');
+                }
+            } else {
+                document.getElementById('status-notif').textContent = 'Unsupported';
+                setBadge('badge-notif-api', false, 'Unsupported');
+            }
+        }
+
+        // ---- Feature Detection ----
+        function detectFeatures() {
+            setBadge('badge-badging-api', 'setAppBadge' in navigator);
+            setBadge('badge-share-api', 'share' in navigator);
+            setBadge('badge-vibrate-api', 'vibrate' in navigator);
+            setBadge('badge-wakelock-api', 'wakeLock' in navigator);
+            setBadge('badge-geo-api', 'geolocation' in navigator);
+            setBadge('badge-clipboard-api', !!(navigator.clipboard && navigator.clipboard.writeText));
+            setBadge('badge-battery-api', 'getBattery' in navigator);
+            setBadge('badge-fullscreen-api', !!document.documentElement.requestFullscreen);
+        }
+
+        // ---- Install Prompt ----
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            document.getElementById('btn-install-app').classList.remove('hidden');
+            logEvent('beforeinstallprompt fired — app is installable!', 'success');
+        });
+
+        document.getElementById('btn-install-app').addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            logEvent(`Install prompt outcome: ${outcome}`, outcome === 'accepted' ? 'success' : 'warn');
+            deferredInstallPrompt = null;
+            document.getElementById('btn-install-app').classList.add('hidden');
+        });
+
+        // ---- Service Worker Registration ----
+        async function tryRegisterServiceWorker() {
+            const statusEl = document.getElementById('status-sw');
+            const dotEl = document.getElementById('status-sw-dot');
+            if (!('serviceWorker' in navigator)) {
+                statusEl.textContent = 'Unsupported';
+                return;
+            }
+            try {
+                // Only attempts registration on http/https (will gracefully skip on sandboxed previews)
+                if (location.protocol === 'https:' || location.hostname === 'localhost') {
+                    const reg = await navigator.serviceWorker.register('./sw.js');
+                    statusEl.textContent = 'Active';
+                    statusEl.className = 'font-medium text-emerald-300';
+                    dotEl.className = 'status-dot bg-emerald-400';
+                    logEvent(`Service Worker registered with scope: ${reg.scope}`, 'success');
+                }
+            } catch (err) {
+                statusEl.textContent = 'Needs sw.js';
+                statusEl.className = 'font-medium text-amber-300';
+                dotEl.className = 'status-dot bg-amber-400';
+                logEvent('No external sw.js found yet. See "GitHub Pages Setup" tab to add one.', 'warn');
+            }
+        }
+
+        // ---- 1. Notifications Lab ----
+        async function requestNotifPermission() {
+            if (!('Notification' in window)) {
+                logEvent('Notifications API is not supported in this browser.', 'error');
+                return;
+            }
+            try {
+                const perm = await Notification.requestPermission();
+                updateStatusBar();
+                logEvent(`Notification permission: ${perm}`, perm === 'granted' ? 'success' : 'warn');
+            } catch (err) {
+                logEvent(`Permission request failed: ${err.message}`, 'error');
+            }
+        }
+
+        async function showNotificationInstance(title, options) {
+            // Prefer Service Worker registration if active (required on Android Chrome)
+            if ('serviceWorker' in navigator) {
+                const reg = await navigator.serviceWorker.getRegistration();
+                if (reg && reg.showNotification) {
+                    await reg.showNotification(title, options);
+                    return;
+                }
+            }
+            new Notification(title, options);
+        }
+
+        async function sendNotification(mode) {
+            if (!('Notification' in window)) {
+                logEvent('Notifications API is not supported.', 'error');
+                return;
+            }
+            if (Notification.permission !== 'granted') {
+                await requestNotifPermission();
+                if (Notification.permission !== 'granted') return;
+            }
+
+            const title = document.getElementById('notif-title').value || 'PWA Lab';
+            const body = document.getElementById('notif-body').value || 'Hello!';
+            const tag = document.getElementById('notif-tag').value || 'pwa-lab';
+            const delaySec = parseInt(document.getElementById('notif-delay').value, 10) || 3;
+            const requireInteraction = document.getElementById('notif-require-interaction').checked;
+            const silent = document.getElementById('notif-silent').checked;
+
+            const options = { body, tag, requireInteraction, silent };
+            if (mode === 'rich') {
+                options.icon = ICON_DATA_URI;
+                options.badge = ICON_DATA_URI;
+                options.vibrate = [120, 60, 120];
+            }
+
+            if (mode === 'delayed') {
+                logEvent(`Scheduled notification in ${delaySec}s...`, 'info');
+                setTimeout(async () => {
+                    try {
+                        await showNotificationInstance(title, options);
+                        logEvent(`Delayed notification sent ("${title}")`, 'success');
+                    } catch (err) {
+                        logEvent(`Failed to send notification: ${err.message}`, 'error');
+                    }
+                }, delaySec * 1000);
+            } else {
+                try {
+                    await showNotificationInstance(title, options);
+                    logEvent(`${mode === 'rich' ? 'Rich' : 'Basic'} notification sent ("${title}")`, 'success');
+                } catch (err) {
+                    logEvent(`Failed to send notification: ${err.message}`, 'error');
+                }
+            }
+        }
+
+        // ---- 2. Badging API Lab ----
+        function updateBadgePreview(count) {
+            const pill = document.getElementById('badge-preview-pill');
+            if (count > 0) {
+                pill.textContent = count;
+                pill.classList.remove('hidden');
+            } else {
+                pill.classList.add('hidden');
+            }
+        }
+
+        async function setBadgeCount() {
+            const count = Math.max(0, parseInt(document.getElementById('badge-count-input').value, 10) || 0);
+            currentBadgeCount = count;
+            updateBadgePreview(count);
+            if ('setAppBadge' in navigator) {
+                try {
+                    if (count === 0) await navigator.clearAppBadge();
+                    else await navigator.setAppBadge(count);
+                    logEvent(`App badge set to ${count}`, 'success');
+                } catch (err) {
+                    logEvent(`Badging error: ${err.message}`, 'error');
+                }
+            } else {
+                logEvent(`Badging API unsupported — updated UI preview to ${count}.`, 'warn');
+            }
+        }
+
+        function adjustBadge(delta) {
+            const next = Math.max(0, currentBadgeCount + delta);
+            document.getElementById('badge-count-input').value = next;
+            setBadgeCount();
+        }
+
+        async function clearBadge() {
+            currentBadgeCount = 0;
+            document.getElementById('badge-count-input').value = 0;
+            updateBadgePreview(0);
+            if ('clearAppBadge' in navigator) {
+                try {
+                    await navigator.clearAppBadge();
+                    logEvent('App badge cleared.', 'success');
+                } catch (err) {
+                    logEvent(`Clear badge error: ${err.message}`, 'error');
+                }
+            } else {
+                logEvent('Badging API unsupported — cleared UI preview.', 'warn');
+            }
+        }
+
+        // ---- 3. Web Share API Lab ----
+        async function triggerWebShare() {
+            if (!('share' in navigator)) {
+                logEvent('Web Share API is not supported on this browser.', 'error');
+                return;
+            }
+            const data = {
+                title: document.getElementById('share-title').value,
+                text: document.getElementById('share-text').value,
+                url: document.getElementById('share-url').value || window.location.href
+            };
+            try {
+                await navigator.share(data);
+                logEvent('Native OS share sheet completed!', 'success');
+            } catch (err) {
+                if (err.name === 'AbortError') logEvent('Share cancelled by user.', 'warn');
+                else logEvent(`Share failed: ${err.message}`, 'error');
+            }
+        }
+
+        // ---- 4. Vibration Lab ----
+        function triggerVibration(pattern, label) {
+            if (!('vibrate' in navigator)) {
+                logEvent('Vibration API is not supported on this device/browser.', 'error');
+                return;
+            }
+            const ok = navigator.vibrate(pattern);
+            logEvent(`Vibration "${label}" triggered (${ok ? 'OK' : 'blocked'}).`, ok ? 'success' : 'warn');
+        }
+
+        // ---- 5. Wake Lock Lab ----
+        async function toggleWakeLock() {
+            if (!('wakeLock' in navigator)) {
+                logEvent('Screen Wake Lock API is not supported.', 'error');
+                return;
+            }
+            const stateEl = document.getElementById('wakelock-state');
+            const indicator = document.getElementById('wakelock-indicator');
+            const btn = document.getElementById('btn-wakelock');
+
+            if (wakeLockSentinel) {
+                await wakeLockSentinel.release();
+                wakeLockSentinel = null;
+                stateEl.textContent = 'Inactive';
+                stateEl.className = 'text-sm font-semibold text-slate-300 mt-0.5';
+                indicator.className = 'w-3 h-3 rounded-full bg-slate-600';
+                btn.textContent = 'Keep Screen Awake';
+                logEvent('Screen Wake Lock released.', 'info');
+                return;
+            }
+
+            try {
+                wakeLockSentinel = await navigator.wakeLock.request('screen');
+                stateEl.textContent = 'Active (Screen Locked On)';
+                stateEl.className = 'text-sm font-semibold text-emerald-400 mt-0.5';
+                indicator.className = 'w-3 h-3 rounded-full bg-emerald-400 animate-pulse';
+                btn.textContent = 'Release Wake Lock';
+                logEvent('Screen Wake Lock acquired!', 'success');
+
+                wakeLockSentinel.addEventListener('release', () => {
+                    wakeLockSentinel = null;
+                    stateEl.textContent = 'Inactive';
+                    indicator.className = 'w-3 h-3 rounded-full bg-slate-600';
+                    btn.textContent = 'Keep Screen Awake';
+                });
+            } catch (err) {
+                logEvent(`Wake Lock error: ${err.message}`, 'error');
+            }
+        }
+
+        // ---- 6. Geolocation Lab ----
+        function fetchGeolocation() {
+            if (!('geolocation' in navigator)) {
+                logEvent('Geolocation API is not supported.', 'error');
+                return;
+            }
+            logEvent('Requesting GPS location...', 'info');
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const { latitude, longitude, accuracy } = pos.coords;
+                    document.getElementById('geo-output').innerHTML = `
+                        <div>Lat: <span class="text-cyan-300">${latitude.toFixed(6)}</span></div>
+                        <div>Lng: <span class="text-cyan-300">${longitude.toFixed(6)}</span></div>
+                        <div>Accuracy: <span class="text-emerald-300">${Math.round(accuracy)} meters</span></div>
+                    `;
+                    const mapLink = document.getElementById('geo-map-link');
+                    mapLink.href = `https://www.google.com/maps?q=${latitude},${longitude}`;
+                    mapLink.classList.remove('hidden');
+                    logEvent(`Location fetched: ${latitude.toFixed(4)}, ${longitude.toFixed(4)} (±${Math.round(accuracy)}m)`, 'success');
+                },
+                (err) => {
+                    logEvent(`Geolocation error: ${err.message}`, 'error');
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        // ---- 7. Clipboard Lab ----
+        async function copyToClipboard() {
+            const text = document.getElementById('clipboard-input').value;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const ta = document.getElementById('clipboard-input');
+                    ta.select();
+                    document.execCommand('copy');
+                }
+                logEvent('Copied text to clipboard!', 'success');
+            } catch (err) {
+                logEvent(`Copy failed: ${err.message}`, 'error');
+            }
+        }
+
+        async function readFromClipboard() {
+            if (!navigator.clipboard || !navigator.clipboard.readText) {
+                logEvent('Clipboard readText() is not supported.', 'error');
+                return;
+            }
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById('clipboard-input').value = text;
+                logEvent(`Read ${text.length} chars from clipboard.`, 'success');
+            } catch (err) {
+                logEvent(`Read clipboard failed: ${err.message}`, 'error');
+            }
+        }
+
+        // ---- 8. Battery & Device Info ----
+        async function loadDeviceInfo() {
+            document.getElementById('info-cores').textContent = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} cores` : 'Unknown';
+            document.getElementById('info-memory').textContent = navigator.deviceMemory ? `~${navigator.deviceMemory} GB` : 'N/A';
+            document.getElementById('info-platform').textContent = navigator.userAgentData?.platform || navigator.platform || 'Unknown';
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            document.getElementById('info-connection').textContent = conn?.effectiveType ? conn.effectiveType.toUpperCase() : (navigator.onLine ? 'Online' : 'Offline');
+
+            if ('getBattery' in navigator) {
+                try {
+                    const battery = await navigator.getBattery();
+                    const render = () => {
+                        const pct = Math.round(battery.level * 100);
+                        document.getElementById('info-battery').textContent = `${pct}% ${battery.charging ? '⚡' : ''}`;
+                    };
+                    render();
+                    battery.addEventListener('levelchange', render);
+                    battery.addEventListener('chargingchange', render);
+                } catch {
+                    document.getElementById('info-battery').textContent = 'Unavailable';
+                }
+            } else {
+                document.getElementById('info-battery').textContent = 'Unsupported';
+            }
+        }
+
+        // ---- 9. Fullscreen & Theme Color ----
+        function setThemeColor(hex) {
+            document.getElementById('meta-theme-color').setAttribute('content', hex);
+            logEvent(`theme-color meta tag updated to ${hex}`, 'info');
+        }
+
+        async function toggleFullscreen() {
+            try {
+                if (!document.fullscreenElement) {
+                    await document.documentElement.requestFullscreen();
+                    logEvent('Entered fullscreen mode.', 'success');
+                } else {
+                    await document.exitFullscreen();
+                    logEvent('Exited fullscreen mode.', 'info');
+                }
+            } catch (err) {
+                logEvent(`Fullscreen error: ${err.message}`, 'error');
+            }
+        }
+
+        // ---- Copy Helper for GitHub Pages Setup Tab ----
+        async function copyCodeBlock(elementId, label) {
+            const text = document.getElementById(elementId).textContent;
+            try {
+                await navigator.clipboard.writeText(text);
+                logEvent(`Copied ${label} to clipboard!`, 'success');
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                logEvent(`Copied ${label} to clipboard!`, 'success');
+            }
+        }
+
+        // ---- Listeners & Boot ----
+        window.addEventListener('online', () => { updateStatusBar(); logEvent('Network came back Online.', 'success'); });
+        window.addEventListener('offline', () => { updateStatusBar(); logEvent('Network went Offline.', 'warn'); });
+
+        window.addEventListener('load', () => {
+            logEvent('PWA Test & Showcase Lab initialized.', 'info');
+            detectFeatures();
+            updateStatusBar();
+            loadDeviceInfo();
+            tryRegisterServiceWorker();
+        });
+    </script>
+</body>
+</html>
